@@ -12,35 +12,77 @@ as `.` for root, `.[0]` for the first array item, `.name` for the property
 
 # Dependencies
 
-- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter/).
+- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter/) with the `json` parser installed (`:TSInstall json`).
+
+# Installation
+
+## lazy.nvim
+
+```lua
+{
+  "philippdrebes/jsonpath.nvim",
+  ft = "json",
+  dependencies = { "nvim-treesitter/nvim-treesitter" },
+  opts = {},
+}
+```
+
+## AstroNvim (lazy.nvim)
+
+Add to `~/.config/nvim/lua/plugins/jsonpath.lua`:
+
+```lua
+return {
+  "philippdrebes/jsonpath.nvim",
+  ft = "json",
+  dependencies = { "nvim-treesitter/nvim-treesitter" },
+  opts = {},
+  keys = {
+    { "<leader>jp", function() print(require("jsonpath").get()) end, desc = "Show JSON path", ft = "json" },
+    { "<leader>jy", function() vim.fn.setreg("+", require("jsonpath").get()) end, desc = "Yank JSON path", ft = "json" },
+  },
+}
+```
 
 # Usage
 
-Using lua:
+`require("jsonpath").get()` returns the JSON path at the cursor as a plain string. Wire it into any UI you prefer:
+
+## Winbar
+
 ```lua
 -- in after/ftplugin/json.lua
-
--- show json path in the winbar
 if vim.fn.exists("+winbar") == 1 then
   vim.opt_local.winbar = "%{%v:lua.require'jsonpath'.get()%}"
 end
-
--- send json path to clipboard
-vim.keymap.set("n", "y<C-p>", function()
-  vim.fn.setreg("+", require("jsonpath").get())
-end, { desc = "copy json path", buffer = true })
 ```
 
-Or use `require("jsonpath").setup()`:
+Or via setup:
 
 ```lua
--- in init.lua
 require("jsonpath").setup({
   show_on_winbar = true
 })
 ```
 
-Using vim:
+## Keymaps
+
+```lua
+-- in after/ftplugin/json.lua
+
+-- print json path
+vim.keymap.set("n", "<leader>jp", function()
+  print(require("jsonpath").get())
+end, { desc = "show json path", buffer = true })
+
+-- copy json path to system clipboard
+vim.keymap.set("n", "<leader>jy", function()
+  vim.fn.setreg("+", require("jsonpath").get())
+end, { desc = "yank json path", buffer = true })
+```
+
+## Vim script
+
 ```vim
 " in after/ftplugin/json.vim
 
