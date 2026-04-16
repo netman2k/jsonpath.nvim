@@ -61,6 +61,7 @@ M.get = function(start_node, bufnr)
 
   local accessors = {}
   local node = current_node
+  local prev = nil
 
   while node do
     local accessor = ""
@@ -76,13 +77,17 @@ M.get = function(start_node, bufnr)
       end
     end
 
-    if node:type() == "array" then
+    if node:type() == "array" and prev then
       accessor = "[]"
 
-      for i, child in ipairs(get_children(node)) do
-        local parent = current_node:parent()
-        if parent == child then
-          accessor = string.format("[%d]", i - 1)
+      local index = 0
+      for child in node:iter_children() do
+        if child == prev then
+          accessor = string.format("[%d]", index)
+          break
+        end
+        if child:named() then
+          index = index + 1
         end
       end
     end
@@ -91,6 +96,7 @@ M.get = function(start_node, bufnr)
       table.insert(accessors, 1, accessor)
     end
 
+    prev = node
     node = node:parent()
   end
 
